@@ -1,8 +1,9 @@
 package insta_app.security;
 
+import java.util.List;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-//import org.springframework.core.annotation.Order;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -15,6 +16,9 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import insta_app.jwt.JwtFilter;
 import insta_app.jwt.JwtService;
@@ -26,104 +30,79 @@ import insta_app.repo.RefreshTokenRepo;
 @EnableWebSecurity
 @EnableMethodSecurity
 public class SecurityConfig {
-	
-	private CustomerUserDetailsService customDetails;
 
-	private AccessTokenRepo accessTokenRepo;
+	private final CustomerUserDetailsService customDetails;
+	private final AccessTokenRepo accessTokenRepo;
+	private final JwtService jwtService;
+	private final RefreshTokenRepo refreshTokenRepo;
 
-	private JwtService jwtService;
-
-	private RefreshTokenRepo refreshTokenRepo;
-
-	public SecurityConfig(CustomerUserDetailsService customDetails, AccessTokenRepo accessTokenRepo,
-			JwtService jwtService, RefreshTokenRepo refreshTokenRepo) {
+	public SecurityConfig(CustomerUserDetailsService customDetails,
+			AccessTokenRepo accessTokenRepo,
+			JwtService jwtService,
+			RefreshTokenRepo refreshTokenRepo) {
 		this.customDetails = customDetails;
 		this.accessTokenRepo = accessTokenRepo;
 		this.jwtService = jwtService;
 		this.refreshTokenRepo = refreshTokenRepo;
 	}
-	
+
 	@Bean
-	PasswordEncoder passwordEncoder()
-	{
+	public PasswordEncoder passwordEncoder() {
 		return new BCryptPasswordEncoder(12);
 	}
 
 	@Bean
-	AuthenticationProvider authenticationProvider()
-	{
-		DaoAuthenticationProvider auth= new DaoAuthenticationProvider();
+	 AuthenticationProvider authenticationProvider() {
+		DaoAuthenticationProvider auth = new DaoAuthenticationProvider();
 		auth.setPasswordEncoder(passwordEncoder());
 		auth.setUserDetailsService(customDetails);
 		return auth;
 	}
-	
-	
+
 	@Bean
-	SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-	    return http.csrf(csrf -> csrf.disable())
-	            .authorizeHttpRequests(auth -> auth
-	                .requestMatchers("/login", "/save", "/verify_email").permitAll()
-	                .anyRequest().authenticated()
-	            )
-	            .sessionManagement(management -> management.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-	            .addFilterBefore(jwtFilter(), UsernamePasswordAuthenticationFilter.class)
-	            .authenticationProvider(authenticationProvider())
-	            .build();
+	 SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+		return http
+				.csrf(csrf -> csrf.disable())
+				.cors(cors -> cors.configurationSource(corsConfigurationSource())) // enable CORS
+				.authorizeHttpRequests(auth -> auth
+						.requestMatchers("/save", "/verify_email", "/login").permitAll()
+						.anyRequest().authenticated()
+						)
+				.sessionManagement(management -> management.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+				.addFilterBefore(jwtFilter(), UsernamePasswordAuthenticationFilter.class)
+				.addFilterBefore(refreshFilter(), JwtFilter.class)
+				.authenticationProvider(authenticationProvider())
+				.build();
 	}
 
 
 	@Bean
-	JwtFilter jwtFilter() {
-	    return new JwtFilter(accessTokenRepo, refreshTokenRepo, jwtService);
+	 JwtFilter jwtFilter() {
+		return new JwtFilter(accessTokenRepo, refreshTokenRepo, jwtService);
 	}
 
 	@Bean
-	RefreshFilter refreshFilter() {
-	    return new RefreshFilter(jwtService, refreshTokenRepo);
+	 RefreshFilter refreshFilter() {
+		return new RefreshFilter(jwtService, refreshTokenRepo);
 	}
-	
-	
-//	@Bean
-//	@Order(1)
-//	SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-//		return http.csrf(csrf -> csrf.disable())
-////				.securityMatchers(matchers->matchers.requestMatchers("/api/v1/users/login","/api/v1/users/user","/api/v1/verify_email"))
-//				.authorizeHttpRequests(auth -> auth.requestMatchers("/login","/save","/verify_email").permitAll().anyRequest().authenticated())
-//				.sessionManagement(management -> management.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-//				.addFilterBefore(new JwtFilter(accessTokenRepo, refreshTokenRepo, jwtService), UsernamePasswordAuthenticationFilter.class)
-//				.authenticationProvider(authenticationProvider())
-//				.build();
-//	}
-//
-//	@Bean
-//	@Order(2)
-//	SecurityFilterChain refreshFilterChain(HttpSecurity http) throws Exception{
-//		return http.csrf(csrf->csrf.disable())
-//				.securityMatchers(matcher->matcher.requestMatchers("/home/**"))
-//				.authorizeHttpRequests(auth->auth.anyRequest().authenticated())
-//				.sessionManagement(management->management.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-//				.addFilterBefore(new RefreshFilter(jwtService, refreshTokenRepo), UsernamePasswordAuthenticationFilter.class)
-//				.authenticationProvider(authenticationProvider()).
-//				build();
-//	}
-//
-//	@Bean
-//	@Order(3)
-//	SecurityFilterChain anyRequest(HttpSecurity http) throws Exception
-//	{ 
-//		return http.csrf(csrf->csrf.disable())
-//				.securityMatchers(mathcers->mathcers.requestMatchers("/**"))
-//				.authorizeHttpRequests(auth->auth.anyRequest().authenticated())
-//				.sessionManagement(management->management.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-//				.addFilterBefore(new JwtFilter(accessTokenRepo, refreshTokenRepo, jwtService), UsernamePasswordAuthenticationFilter.class)
-//				.authenticationProvider(authenticationProvider())
-//				.build();
-//	}
 
 	@Bean
-	AuthenticationManager authenticationManager(AuthenticationConfiguration ac) throws Exception {
+	 AuthenticationManager authenticationManager(AuthenticationConfiguration ac) throws Exception {
 		return ac.getAuthenticationManager();
+	}
+
+
+	@Bean
+	 CorsConfigurationSource corsConfigurationSource() {
+	    CorsConfiguration configuration = new CorsConfiguration();
+	    configuration.setAllowedOrigins(List.of("http://127.0.0.1:5501")); // exact frontend origin
+	    configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+	    configuration.setAllowedHeaders(List.of("*"));
+	    configuration.setAllowCredentials(true);
+
+	    UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+	    source.registerCorsConfiguration("/**", configuration);
+	    return source;
 	}
 
 }

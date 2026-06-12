@@ -9,7 +9,6 @@ import org.springframework.stereotype.Service;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
-import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.lang.Maps;
 import io.jsonwebtoken.security.Keys;
 
@@ -24,14 +23,17 @@ public class JwtService {
 
 	@Value("${myapp.jwt.refresh.expiration}")
 	private long refreshExpiry;
-
-	private Key getSignatureKey()
-	{
-		return Keys.hmacShaKeyFor(Decoders.BASE64.decode(secret));
+	
+	private Key getSignatureKey() {
+	    return Keys.hmacShaKeyFor(secret.getBytes());
 	}
 
 	private String generateToken(String username, long expiration, String role)
 	{
+		System.out.println("JWT Service");
+		System.out.println(role);
+		System.out.println(username);
+		System.out.println(expiration);
 		return Jwts.builder().setClaims(Maps.of("role", role).build())
 				.setSubject(username)
 				.setIssuedAt(new Date(System.currentTimeMillis()))

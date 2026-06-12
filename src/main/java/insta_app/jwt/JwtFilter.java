@@ -7,6 +7,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.WebAuthenticationDetails;
+import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import insta_app.exception.TokenExpiredException;
@@ -18,6 +19,7 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+@Component
 public class JwtFilter extends OncePerRequestFilter{
 	
 	private AccessTokenRepo accessRepo;
@@ -50,7 +52,8 @@ public class JwtFilter extends OncePerRequestFilter{
 					at=c.getValue();
 				if(c.getName().equals("rt"))
 					rt=c.getValue();
-			}	
+			}
+			System.out.println("Hello");
 		}
 		if(at!=null && rt!=null)
 		{

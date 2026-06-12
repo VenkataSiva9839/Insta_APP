@@ -1,11 +1,15 @@
 package insta_app.entity;
 
 
+import java.util.ArrayList;
+import java.util.List;
+
 import insta_app.enums.Role;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 
 @Entity
 public class User {
@@ -25,10 +29,41 @@ public class User {
 	private Role role;
 
 	private boolean isVerify;
-			
+
+	@OneToMany(mappedBy = "user")
+	private List<AccessToken> alist=new ArrayList<>();
+
+	@OneToMany(mappedBy = "user")
+	private List<RefreshToken> rlist=new ArrayList<>(); 
+
 	public boolean isVerify() {
 		return isVerify;
 	}
+
+
+	public List<AccessToken> getAlist() {
+		return alist;
+	}
+
+
+
+	public void setAlist(List<AccessToken> alist) {
+		this.alist = alist;
+	}
+
+
+
+	public List<RefreshToken> getRlist() {
+		return rlist;
+	}
+
+
+
+	public void setRlist(List<RefreshToken> rlist) {
+		this.rlist = rlist;
+	}
+
+
 
 	public void setVerify(boolean isVerify) {
 		this.isVerify = isVerify;

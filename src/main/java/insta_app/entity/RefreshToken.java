@@ -9,6 +9,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.ManyToOne;
 
 @Entity
 public class RefreshToken {
@@ -24,6 +25,19 @@ public class RefreshToken {
 	private boolean isBlocked;
 	
 	private LocalDate issued;
+	
+	@ManyToOne
+	private User user;
+
+	
+	
+	public User getUser() {
+		return user;
+	}
+
+	public void setUser(User user) {
+		this.user = user;
+	}
 
 	public int getTokenId() {
 		return tokenId;
