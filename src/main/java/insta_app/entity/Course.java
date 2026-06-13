@@ -15,9 +15,6 @@ public class Course {
 	private String courseName;
 	
 	@ManyToOne
-	private Video video;
-	
-	@ManyToOne
 	private User user;
 
 	public int getCourseId() {
@@ -36,13 +33,6 @@ public class Course {
 		this.courseName = courseName;
 	}
 
-	public Video getVideo() {
-		return video;
-	}
-
-	public void setVideo(Video video) {
-		this.video = video;
-	}
 
 	public User getUser() {
 		return user;
