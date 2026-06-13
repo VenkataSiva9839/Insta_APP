@@ -10,7 +10,6 @@ import insta_app.requestdto.OtpRequest;
 import insta_app.requestdto.UseReq;
 import insta_app.requestdto.UserRequest;
 import insta_app.responsedto.AuthResponse;
-import insta_app.responsedto.UseRes;
 import insta_app.responsedto.UserRes;
 import insta_app.service.AuthService;
 import insta_app.utility.ResponseStructure;
@@ -49,6 +48,4 @@ public class AuthController {
 	
 	} 
 	
-	
-
 }

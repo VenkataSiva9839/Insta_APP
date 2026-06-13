@@ -1,5 +1,7 @@
 package insta_app.entity;
 
+import java.util.List;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -22,15 +24,15 @@ public class Video {
 	private User user;
 	
 	@OneToMany
-	private Course course;
+	private List<Course> course;
 
 	
-	
-	public Course getCourse() {
+
+	public List<Course> getCourse() {
 		return course;
 	}
 
-	public void setCourse(Course course) {
+	public void setCourse(List<Course> course) {
 		this.course = course;
 	}
 

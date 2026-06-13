@@ -7,6 +7,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import insta_app.exception.InvalidEmailSpefied;
 import insta_app.exception.InvalidTokensAccess;
+import insta_app.exception.InvalidUserIdException;
+import insta_app.exception.InvalidUserRoleException;
 import insta_app.exception.OtpExpiredException;
 import insta_app.exception.RegistrationSessionExpired;
 import insta_app.exception.TokenExpiredException;
@@ -100,6 +102,20 @@ public class HandleException {
 	
 	@ExceptionHandler
 	public ResponseEntity<ErrorStructure> handleInvalidTokensAccess (InvalidTokensAccess ex)
+	{
+
+		return ResponseEntity.badRequest().body(errorStructure.setMessage(ex.getMessage()).setStatuscode(HttpStatus.BAD_REQUEST.value()));
+	}
+	
+	@ExceptionHandler
+	public ResponseEntity<ErrorStructure> handleInvalidUserIdException (InvalidUserIdException ex)
+	{
+
+		return ResponseEntity.badRequest().body(errorStructure.setMessage(ex.getMessage()).setStatuscode(HttpStatus.BAD_REQUEST.value()));
+	}
+	
+	@ExceptionHandler
+	public ResponseEntity<ErrorStructure> handleInvalidUserRoleException (InvalidUserRoleException ex)
 	{
 
 		return ResponseEntity.badRequest().body(errorStructure.setMessage(ex.getMessage()).setStatuscode(HttpStatus.BAD_REQUEST.value()));
